@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Quiz System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .quiz-box {
+            background: white;
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        #timer {
+            font-weight: bold;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: #ddd;
+            border-radius: 10px;
+            margin: 15px 0 25px;
+        }
+
+        #progressBar {
+            height: 10px;
+            width: 0%;
+            background: #4f46e5;
+            border-radius: 10px;
+        }
+
+        .option {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            background: #e8ecff;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #nextBtn,
+        #restartBtn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #resultScreen {
+            display: none;
+        }
+
+        #result {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #status {
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+
+    <div id="quiz">
+
+        <h1 id="categoryTitle"></h1>
+
+        <p>
+            ⏱️ Time Left:
+            <span id="timer">30</span> seconds
+        </p>
+
+        <p>
+            Question
+            <span id="questionNumber">1</span>
+            /
+            <span id="totalQuestions">5</span>
+        </p>
+
+        <div class="progress-container">
+            <div id="progressBar"></div>
+        </div>
+
+        <h2 id="question"></h2>
+
+        <div id="options"></div>
+
+        <p id="result"></p>
+
+        <button id="nextBtn" onclick="nextQuestion()">
+            Next Question
+        </button>
+
+    </div>
+
+
+    <div id="resultScreen">
+
+      <h1>🏆 Quiz Completed!</h1>
+      <h3>👤 Player: <span id="playerName"></span></h3>
+<p>Great job! Here is your performance.</p>  
+
+
+        <h2 id="finalScore"></h2>
+
+        <p id="percentage"></p>
+
+        <p id="status"></p>
+
+        <button id="restartBtn" onclick="goDashboard()">
+    🏠 Dashboard
+</button>
+
+<button id="playAgainBtn" onclick="playAgain()">
+    🔄 Play Again
+</button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const quizData = {
+
+    web: [
+        {
+            question: "What is the full form of HTML?",
+            options: [
+                "Hyper Text Markup Language",
+                "High Text Machine Language",
+                "Hyperlinks Text Mark Language",
+                "Hyper Tool Multi Language"
+            ],
+            answer: 0
+        },
+        {
+            question: "Which language is used for styling web pages?",
+            options: ["HTML", "CSS", "Python", "SQL"],
+            answer: 1
+        },
+        {
+            question: "Which language makes webpages interactive?",
+            options: ["JavaScript", "SQL", "C", "HTML"],
+            answer: 0
+        },
+        {
+            question: "Which tag creates a hyperlink?",
+            options: ["<p>", "<img>", "<a>", "<h1>"],
+            answer: 2
+        },
+        {
+            question: "Which language structures a webpage?",
+            options: ["CSS", "HTML", "SQL", "Python"],
+            answer: 1
+        }
+    ],
+
+    programming: [
+        {
+            question: "Which one is a programming language?",
+            options: ["HTML", "CSS", "Java", "XML"],
+            answer: 2
+        },
+        {
+            question: "Which is a scripting language?",
+            options: ["JavaScript", "HTML", "CSS", "XML"],
+            answer: 0
+        },
+        {
+            question: "Which symbol is used for comments in C?",
+            options: ["//", "##", "<!--", "**"],
+            answer: 0
+        },
+        {
+            question: "Which data type stores whole numbers in C?",
+            options: ["float", "char", "int", "double"],
+            answer: 2
+        },
+        {
+            question: "Who developed Java?",
+            options: [
+                "James Gosling",
+                "Dennis Ritchie",
+                "Guido van Rossum",
+                "Bjarne Stroustrup"
+            ],
+            answer: 0
+        }
+    ],
+
+    dbms: [
+        {
+            question: "What does DBMS stand for?",
+            options: [
+                "Database Management System",
+                "Data Backup Management System",
+                "Database Machine System",
+                "Data Management Software"
+            ],
+            answer: 0
+        },
+        {
+            question: "Which language is commonly used with databases?",
+            options: ["HTML", "CSS", "SQL", "C"],
+            answer: 2
+        },
+        {
+            question: "Which key uniquely identifies a record?",
+            options: [
+                "Foreign Key",
+                "Primary Key",
+                "Normal Key",
+                "Secondary Key"
+            ],
+            answer: 1
+        },
+        {
+            question: "Which command retrieves data?",
+            options: ["SELECT", "DELETE", "DROP", "UPDATE"],
+            answer: 0
+        },
+        {
+            question: "What does SQL stand for?",
+            options: [
+                "Simple Query Language",
+                "Structured Query Language",
+                "System Query Language",
+                "Standard Question Language"
+            ],
+            answer: 1
+        }
+    ]
+};
+
+
+let selectedCategory =
+    localStorage.getItem("selectedCategory") || "web";
+
+let adminQuestions =
+    JSON.parse(localStorage.getItem("adminQuestions")) || [];
+
+let questions = [
+    ...quizData[selectedCategory],
+    ...adminQuestions.filter(
+        q => q.category === selectedCategory
+    )
+];
+
+let currentQuestion = 0;
+let score = 0;
+let timeLeft = 30;
+let timer;
+let answered = false;
+
+
+const categoryNames = {
+    web: "🌐 Web Development",
+    programming: "💻 Programming",
+    dbms: "🗄️ DBMS"
+};
+
+document.getElementById("categoryTitle").innerHTML =
+    categoryNames[selectedCategory];
+
+document.getElementById("totalQuestions").innerHTML =
+    questions.length;
+
+
+function showQuestion() {
+
+    let q = questions[currentQuestion];
+
+    answered = false;
+
+    document.getElementById("question").innerHTML =
+        q.question;
+
+    document.getElementById("questionNumber").innerHTML =
+        currentQuestion + 1;
+
+    document.getElementById("result").innerHTML = "";
+
+    let progress =
+        ((currentQuestion + 1) / questions.length) * 100;
+
+    document.getElementById("progressBar").style.width =
+        progress + "%";
+
+    let optionsHTML = "";
+
+    for (let i = 0; i < q.options.length; i++) {
+
+        optionsHTML += `
+            <button class="option"
+            onclick="checkAnswer(this, ${i})">
+            ${q.options[i]}
+            </button>
+        `;
+    }
+
+    document.getElementById("options").innerHTML =
+        optionsHTML;
+
+    startTimer();
+}
+
+
+function checkAnswer(button, selected) {
+
+    if (answered) return;
+
+    answered = true;
+
+    let correctAnswer =
+        questions[currentQuestion].answer;
+
+    let buttons =
+        document.querySelectorAll(".option");
+
+    buttons.forEach(function(btn) {
+        btn.disabled = true;
+    });
+
+    if (selected === correctAnswer) {
+
+        score++;
+
+        button.style.background = "#86efac";
+
+        document.getElementById("result").innerHTML =
+            "✅ Correct Answer!";
+
+    } else {
+
+        button.style.background = "#fca5a5";
+
+        buttons[correctAnswer].style.background =
+            "#86efac";
+
+        document.getElementById("result").innerHTML =
+            "❌ Wrong Answer!";
+    }
+}
+
+
+function nextQuestion() {
+
+    clearInterval(timer);
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        finishQuiz();
+    }
+}
+
+
+function startTimer() {
+
+    clearInterval(timer);
+
+    timeLeft = 30;
+
+    document.getElementById("timer").innerHTML =
+        timeLeft;
+
+    timer = setInterval(function() {
+
+        timeLeft--;
+
+        document.getElementById("timer").innerHTML =
+    timeLeft <= 10
+    ? "⚠️ " + timeLeft
+    : timeLeft;
+         if (timeLeft <= 10 && timeLeft > 0) {
+    document.getElementById("timer").innerHTML =
+        "⚠️ " + timeLeft;
+}
+        if (timeLeft <= 0) {
+
+            clearInterval(timer);
+
+            nextQuestion();
+        }
+
+    }, 1000);
+}
+
+
+function finishQuiz() {
+
+    clearInterval(timer);
+
+    let percentage =
+        (score / questions.length) * 100;
+
+    let status =
+        percentage >= 40 ? "PASS" : "FAIL";
+
+
+    // SAVE QUIZ HISTORY
+
+    let history =
+        JSON.parse(localStorage.getItem("quizHistory")) || [];
+
+    history.push({
+
+        category: categoryNames[selectedCategory],
+
+        score: score,
+
+        total: questions.length,
+
+        percentage: percentage,
+
+        status: status
+
+    });
+
+    localStorage.setItem(
+        "quizHistory",
+        JSON.stringify(history)
+    );
+
+
+    document.getElementById("quiz").style.display =
+        "none";
+
+    document.getElementById("resultScreen").style.display =
+        "block";
+
+    document.getElementById("finalScore").innerHTML =
+        "Your Score: " + score + " / " + questions.length;
+
+    document.getElementById("percentage").innerHTML =
+        "Percentage: " + percentage + "%";
+
+    document.getElementById("status").innerHTML =
+        status === "PASS"
+        ? "🎉 Status: PASS"
+        : "❌ Status: FAIL";
+}
+
+
+function goDashboard() {
+    function playAgain() {
+    currentQuestion = 0;
+    score = 0;
+    timeLeft = 30;
+
+    document.getElementById("quiz").style.display = "block";
+    document.getElementById("resultScreen").style.display = "none";
+
+    showQuestion();
+}
+    function playAgain() {
+}
+
+    window.location.href =
+        "dashboard.html";
+}
+
+
+showQuestion();
+
+</script>
+
+</body>
+</html>

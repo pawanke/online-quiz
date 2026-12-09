@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .admin-box {
+            background: white;
+            width: 350px;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #message {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="admin-box">
+
+    <h1>👨‍💼 Admin Login</h1>
+
+    <input
+        type="text"
+        id="adminUsername"
+        placeholder="Admin Username"
+    >
+
+    <input
+        type="password"
+        id="adminPassword"
+        placeholder="Admin Password"
+    >
+
+    <br>
+
+    <button onclick="adminLogin()">
+        Login
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+
+<script>
+
+function adminLogin() {
+
+    let username =
+        document.getElementById("adminUsername").value;
+
+    let password =
+        document.getElementById("adminPassword").value;
+
+    /*
+       Demo admin credentials
+    */
+
+    if (username === "admin" &&
+        password === "admin123") {
+
+        document.getElementById("message").innerHTML =
+            "✅ Admin Login Successful!";
+
+        setTimeout(function() {
+
+            window.location.href =
+                "admin-dashboard.html";
+
+        }, 1000);
+
+    } else {
+
+        document.getElementById("message").innerHTML =
+            "❌ Invalid Admin Credentials.";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

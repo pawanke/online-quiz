@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-box {
+            background: white;
+            width: 350px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #message {
+            font-weight: bold;
+        }
+
+        a {
+            color: #4f46e5;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1>🎯 Quiz Login</h1>
+
+    <input type="text"
+           id="username"
+           placeholder="Username">
+
+    <input type="password"
+           id="password"
+           placeholder="Password">
+
+    <br>
+
+    <button onclick="login()">Login</button>
+
+    <p id="message"></p>
+
+    <p>
+        New user?
+        <a href="register.html">Register</a>
+    </p>
+
+</div>
+
+<script>
+
+function login() {
+
+    let username =
+        document.getElementById("username").value;
+
+    let password =
+        document.getElementById("password").value;
+
+    let savedUsername =
+        localStorage.getItem("username");
+
+    let savedPassword =
+        localStorage.getItem("password");
+
+    if (username === savedUsername &&
+        password === savedPassword) {
+
+        document.getElementById("message").innerHTML =
+            "✅ Login successful!";
+
+        localStorage.setItem("loggedIn", "true");
+
+        setTimeout(function() {
+            window.location.href = "dashboard.html";
+        }, 1000);
+
+    } else {
+
+        document.getElementById("message").innerHTML =
+            "❌ Invalid username or password.";
+    }
+}
+
+</script>
+
+</body>
+</html>

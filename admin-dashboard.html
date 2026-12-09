@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header,
+        .add-box,
+        .question-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        input,
+        textarea,
+        select {
+            width: 95%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        .logout {
+            background: #555;
+        }
+
+        .question-box {
+            border-left: 5px solid #4f46e5;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>👨‍💼 Admin Dashboard</h1>
+
+        <p>Manage Quiz Questions</p>
+
+        <button class="logout" onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+
+    <!-- ADD QUESTION -->
+
+    <div class="add-box">
+
+        <h2>➕ Add New Question</h2>
+
+        <select id="category">
+
+            <option value="web">
+                Web Development
+            </option>
+
+            <option value="programming">
+                Programming
+            </option>
+
+            <option value="dbms">
+                DBMS
+            </option>
+
+        </select>
+
+        <textarea
+            id="question"
+            placeholder="Enter question">
+        </textarea>
+
+        <input
+            id="option1"
+            placeholder="Option 1">
+
+        <input
+            id="option2"
+            placeholder="Option 2">
+
+        <input
+            id="option3"
+            placeholder="Option 3">
+
+        <input
+            id="option4"
+            placeholder="Option 4">
+
+        <select id="answer">
+
+            <option value="0">
+                Correct Answer: Option 1
+            </option>
+
+            <option value="1">
+                Correct Answer: Option 2
+            </option>
+
+            <option value="2">
+                Correct Answer: Option 3
+            </option>
+
+            <option value="3">
+                Correct Answer: Option 4
+            </option>
+
+        </select>
+
+        <br>
+
+        <button onclick="addQuestion()">
+            Add Question
+        </button>
+
+        <p id="message"></p>
+
+    </div>
+
+
+    <!-- QUESTIONS -->
+
+    <h2>📋 Questions</h2>
+
+    <div id="questionList"></div>
+
+</div>
+
+
+<script>
+
+function getQuestions() {
+
+    return JSON.parse(
+        localStorage.getItem("adminQuestions")
+    ) || [];
+
+}
+
+
+function addQuestion() {
+
+    let category =
+        document.getElementById("category").value;
+
+    let question =
+        document.getElementById("question").value;
+
+    let options = [
+
+        document.getElementById("option1").value,
+
+        document.getElementById("option2").value,
+
+        document.getElementById("option3").value,
+
+        document.getElementById("option4").value
+
+    ];
+
+    let answer =
+        Number(
+            document.getElementById("answer").value
+        );
+
+
+    if (
+        question === "" ||
+        options.some(option => option === "")
+    ) {
+
+        document.getElementById("message").innerHTML =
+            "⚠️ Please fill all fields.";
+
+        return;
+
+    }
+
+
+    let questions = getQuestions();
+
+
+    questions.push({
+
+        category: category,
+
+        question: question,
+
+        options: options,
+
+        answer: answer
+
+    });
+
+
+    localStorage.setItem(
+        "adminQuestions",
+        JSON.stringify(questions)
+    );
+
+
+    document.getElementById("message").innerHTML =
+        "✅ Question added successfully!";
+
+
+    document.getElementById("question").value = "";
+    document.getElementById("option1").value = "";
+    document.getElementById("option2").value = "";
+    document.getElementById("option3").value = "";
+    document.getElementById("option4").value = "";
+
+
+    displayQuestions();
+
+}
+
+
+function displayQuestions() {
+
+    let questions = getQuestions();
+
+    let list =
+        document.getElementById("questionList");
+
+    if (questions.length === 0) {
+
+        list.innerHTML =
+            "<p>No questions added yet.</p>";
+
+        return;
+
+    }
+
+
+    list.innerHTML = "";
+
+
+    questions.forEach(function(q, index) {
+
+        list.innerHTML += `
+
+            <div class="question-box">
+
+                <h3>
+                    ${index + 1}. ${q.question}
+                </h3>
+
+                <p>
+                    Category:
+                    <b>${q.category}</b>
+                </p>
+
+                <p>
+                    1. ${q.options[0]}
+                </p>
+
+                <p>
+                    2. ${q.options[1]}
+                </p>
+
+                <p>
+                    3. ${q.options[2]}
+                </p>
+
+                <p>
+                    4. ${q.options[3]}
+                </p>
+
+                <button
+                    class="delete"
+                    onclick="deleteQuestion(${index})">
+
+                    🗑️ Delete
+
+                </button>
+
+            </div>
+
+        `;
+
+    });
+
+}
+
+
+function deleteQuestion(index) {
+
+    let questions = getQuestions();
+
+    questions.splice(index, 1);
+
+    localStorage.setItem(
+        "adminQuestions",
+        JSON.stringify(questions)
+    );
+
+    displayQuestions();
+
+}
+
+
+function logout() {
+
+    window.location.href =
+        "admin.html";
+
+}
+
+
+displayQuestions();
+
+</script>
+
+</body>
+</html>

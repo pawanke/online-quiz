@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .dashboard {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header,
+        .stats,
+        .history {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .stat {
+            text-align: center;
+            background: #f5f6ff;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .stat h2 {
+            margin: 5px;
+            color: #4f46e5;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+        }
+
+        .logout {
+            background: #dc2626;
+        }
+
+        .clear-btn {
+            background: #555;
+            margin-top: 10px;
+        }
+
+        .history-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f5f6ff;
+            border-radius: 10px;
+        }
+
+        .pass {
+            color: green;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: red;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .categories,
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>🎯 Quiz Dashboard</h1>
+
+        <h2>
+            Welcome, <span id="username"></span> 👋
+        </h2>
+
+        <p>
+            Test your knowledge and track your performance.
+        </p>
+
+        <button class="logout" onclick="logout()">
+            Logout
+        </button>
+        <a href="about.html"
+   style="
+   display:inline-block;
+   padding:10px 20px;
+   margin-left:10px;
+   background:#4f46e5;
+   color:white;
+   text-decoration:none;
+   border-radius:8px;">
+   ℹ️ About Project
+</a>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat">
+            <p>📝 Total Quizzes</p>
+            <h2 id="totalQuizzes">0</h2>
+        </div>
+
+        <div class="stat">
+            <p>🏆 Best Score</p>
+            <h2 id="bestScore">0%</h2>
+        </div>
+
+        <div class="stat">
+            <p>📊 Average</p>
+            <h2 id="average">0%</h2>
+        </div>
+
+        <div class="stat">
+            <p>✅ Passed</p>
+            <h2 id="passed">0</h2>
+        </div>
+
+    </div>
+
+
+    <!-- CATEGORIES -->
+
+    <div class="categories">
+
+        <div class="card">
+
+            <h2>🌐</h2>
+
+            <h3>Web Development</h3>
+
+            <p>HTML, CSS & JavaScript</p>
+
+            <button onclick="startQuiz('web')">
+                Start Quiz
+            </button>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>💻</h2>
+
+            <h3>Programming</h3>
+
+            <p>C, C++ & Java</p>
+
+            <button onclick="startQuiz('programming')">
+                Start Quiz
+            </button>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>🗄️</h2>
+
+            <h3>DBMS</h3>
+
+            <p>Database & SQL</p>
+
+            <button onclick="startQuiz('dbms')">
+                Start Quiz
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- HISTORY -->
+
+    <div class="history">
+
+        <h2>📜 Quiz History</h2>
+
+        <div id="historyList"></div>
+
+        <button class="clear-btn" onclick="clearHistory()">
+            Clear History
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let username =
+    localStorage.getItem("username");
+
+document.getElementById("username").innerHTML =
+    username || "User";
+
+
+function startQuiz(category) {
+
+    localStorage.setItem(
+        "selectedCategory",
+        category
+    );
+
+    window.location.href = "index.html";
+}
+
+
+function loadDashboard() {
+
+    let history =
+        JSON.parse(
+            localStorage.getItem("quizHistory")
+        ) || [];
+
+
+    // TOTAL QUIZZES
+
+    document.getElementById("totalQuizzes").innerHTML =
+        history.length;
+
+
+    if (history.length === 0) {
+
+        document.getElementById("bestScore").innerHTML =
+            "0%";
+
+        document.getElementById("average").innerHTML =
+            "0%";
+
+        document.getElementById("passed").innerHTML =
+            "0";
+
+        document.getElementById("historyList").innerHTML =
+            "<p>No quiz attempts yet.</p>";
+
+        return;
+    }
+
+
+    // BEST SCORE
+
+    let best =
+        Math.max(
+            ...history.map(item => item.percentage)
+        );
+
+    document.getElementById("bestScore").innerHTML =
+        best + "%";
+
+
+    // AVERAGE
+
+    let total =
+        history.reduce(
+            (sum, item) =>
+            sum + item.percentage,
+            0
+        );
+
+    let average =
+        total / history.length;
+
+    document.getElementById("average").innerHTML =
+        average.toFixed(1) + "%";
+
+
+    // PASS COUNT
+
+    let passed =
+        history.filter(
+            item => item.status === "PASS"
+        ).length;
+
+    document.getElementById("passed").innerHTML =
+        passed;
+
+
+    // HISTORY
+
+    let historyList =
+        document.getElementById("historyList");
+
+    historyList.innerHTML = "";
+
+    [...history].reverse().forEach(function(item) {
+
+        let resultClass =
+            item.status === "PASS"
+            ? "pass"
+            : "fail";
+
+        historyList.innerHTML += `
+
+            <div class="history-item">
+
+                <h3>${item.category}</h3>
+
+                <p>
+                    Score:
+                    <b>${item.score}/${item.total}</b>
+                </p>
+
+                <p>
+                    Percentage:
+                    <b>${item.percentage}%</b>
+                </p>
+
+                <p class="${resultClass}">
+                    ${item.status}
+                </p>
+
+            </div>
+
+        `;
+    });
+}
+
+
+function clearHistory() {
+
+    localStorage.removeItem("quizHistory");
+
+    loadDashboard();
+}
+
+
+function logout() {
+
+    localStorage.removeItem("loggedIn");
+
+    window.location.href = "login.html";
+}
+
+
+Dashboard();
+
+</script>
+
+</body>
+</html>

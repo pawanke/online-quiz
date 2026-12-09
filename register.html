@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .register-box {
+            background: white;
+            width: 350px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #message {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-box">
+
+    <h1>📝 Register</h1>
+
+    <input type="text"
+           id="username"
+           placeholder="Create Username">
+
+    <input type="email"
+           id="email"
+           placeholder="Enter Email">
+
+    <input type="password"
+           id="password"
+           placeholder="Create Password">
+
+    <br>
+
+    <button onclick="register()">
+        Register
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+function register() {
+
+    let username =
+        document.getElementById("username").value;
+
+    let email =
+        document.getElementById("email").value;
+
+    let password =
+        document.getElementById("password").value;
+
+    if (username === "" ||
+        email === "" ||
+        password === "") {
+
+        document.getElementById("message").innerHTML =
+            "⚠️ Please fill all fields.";
+
+        return;
+    }
+
+    localStorage.setItem("username", username);
+    localStorage.setItem("email", email);
+    localStorage.setItem("password", password);
+
+    document.getElementById("message").innerHTML =
+        "✅ Registration successful!";
+
+    setTimeout(function() {
+
+        window.location.href = "login.html";
+
+    }, 1000);
+}
+
+</script>
+
+</body>
+</html>
